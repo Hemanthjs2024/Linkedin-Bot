@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: linkedin-bot-backend
+    env: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: LINKEDIN_EMAIL
+        sync: false
+      - key: LINKEDIN_PASSWORD
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false
+    buildFilter:
+      paths:
+        - backend/**
+    rootDir: backend
+    runtime:
+      pythonVersion: 3.9
+    # Install Chrome & Chromedriver
+    packages:
+      - chromium
+      - chromium-driver
+
+  - type: web
+    name: linkedin-bot-frontend
+    env: node
+    plan: free
+    buildCommand: |
+      npm install && npm run build
+    startCommand: npx serve -s build
+    buildFilter:
+      paths:
+        - job-bot-ui/**
+    rootDir: job-bot-ui
